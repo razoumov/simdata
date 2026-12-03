@@ -22,7 +22,7 @@ print("Using device:", device)
 modes = 24
 width = 32
 nsteps = 1
-model = FNO2d(out_steps=1+nsteps, modes1=modes, modes2=modes, width=width).to(device) # num_layers=4
+model = FNO2d(out_steps=nsteps, modes1=modes, modes2=modes, width=width).to(device) # num_layers=4
 
 # Load the saved weights (map_location handles CPU/GPU differences safely)
 state_dict = torch.load(checkpointFile, map_location=device, weights_only=True)
@@ -41,6 +41,6 @@ for test_num in range(1,6):
     #     frame_u8 = np.clip(frame * 255.0, 0, 255).astype(np.uint8)
     #     Image.fromarray(frame_u8, mode="L").save(os.path.join(dir, "testing", f"pred{idx:04d}.png"))
     # save the last predicted frame
-    idx = nsteps
+    idx = nsteps - 1
     frame = np.clip(pred_steps[idx] * 255.0, 0, 255).astype(np.uint8)
     Image.fromarray(frame, mode="L").save(os.path.join(dir, f"pred{test_num:1d}.png"))

@@ -36,7 +36,7 @@ class RelativeL2Loss(nn.Module):
 
 initialConditions = sorted(glob(os.path.join(dir, "r*s0000.png")))
 runs = [os.path.basename(ic)[1:5] for ic in initialConditions]
-timeSteps = sorted(glob(os.path.join(dir, "r0001s*.png")))
+timeSteps = sorted(glob(os.path.join(dir, "r0001s*.png")))[1:]   # exclude the initial conditions
 steps = [os.path.basename(ts)[6:10] for ts in timeSteps]
 
 nruns, nsteps = len(runs), len(steps)
