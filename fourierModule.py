@@ -12,8 +12,7 @@ class SpectralConv2d(nn.Module):   # spectral convolution layer = the FNO core
         scale = 1.0 / (in_channels * out_channels)
         self.weights1 = nn.Parameter(scale * torch.randn(in_channels, out_channels, modes1, modes2, dtype=torch.cfloat))
         self.weights2 = nn.Parameter(scale * torch.randn(in_channels, out_channels, modes1, modes2, dtype=torch.cfloat))
-    @staticmethod
-    def compl_mul2d(input_fft: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
+    def compl_mul2d(self, input_fft: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
         # (batch, in_c, m1, m2) x (in_c, out_c, m1, m2) -> (batch, out_c, m1, m2)
         return torch.einsum("bixy,ioxy->boxy", input_fft, weights)
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -56,8 +55,7 @@ class FNO2d(nn.Module):   # high-level network architecture
         ])
         self.proj1 = nn.Linear(self.width, 128)
         self.proj2 = nn.Linear(128, self.out_steps)
-    @staticmethod
-    def get_grid(shape: tuple[int, int], device: torch.device) -> torch.Tensor:
+    def get_grid(self, shape: tuple[int, int], device: torch.device) -> torch.Tensor:
         height, width = shape
         grid_y = torch.linspace(0.0, 1.0, height, device=device).view(1, 1, height, 1).expand(1, 1, height, width)
         grid_x = torch.linspace(0.0, 1.0, width, device=device).view(1, 1, 1, width).expand(1, 1, height, width)
