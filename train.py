@@ -1,4 +1,5 @@
-import os
+import os, argparse, sys
+from pathlib import Path
 from glob import glob
 import numpy as np
 from PIL import Image
@@ -6,7 +7,15 @@ import torch
 import torch.nn as nn
 from torch.utils.data import TensorDataset, DataLoader
 from tqdm import tqdm
-from fnoModule import FNO2d
+from fourierModule import FNO2d
+
+parser = argparse.ArgumentParser(description="Process required arguments")
+parser.add_argument("-m", "--model", type=Path, required=True, help="Path to converged model")
+parser.add_argument("-d", "--dir", type=Path, required=True, help="Training directory")
+args = parser.parse_args()
+
+dir = args.dir
+checkpointFile = args.model
 
 # ==========================================
 # Relative L2 Loss; standard for FNO
@@ -25,10 +34,9 @@ class RelativeL2Loss(nn.Module):
 # Load data
 # ==========================================
 
-dir = "/home/user01/simdata/data"
-initialConditions = sorted(glob(os.path.join(dir, "training", "r*s0000.png")))
+initialConditions = sorted(glob(os.path.join(dir, "r*s0000.png")))
 runs = [os.path.basename(ic)[1:5] for ic in initialConditions]
-timeSteps = sorted(glob(os.path.join(dir, "training", "r0001s*.png")))
+timeSteps = sorted(glob(os.path.join(dir, "r0001s*.png")))
 steps = [os.path.basename(ts)[6:10] for ts in timeSteps]
 
 nruns, nsteps = len(runs), len(steps)
@@ -38,10 +46,10 @@ xdata = np.zeros((nruns, 1, nx, ny), dtype=np.float32)        # initial conditio
 ydata = np.zeros((nruns, nsteps, nx, ny), dtype=np.float32)   # 50 timesteps
 
 for r, run in enumerate(tqdm(runs, desc="Loading training data")):
-    initial = os.path.join(dir, "training", f"r{run}s0000.png")
+    initial = os.path.join(dir, f"r{run}s0000.png")
     xdata[r, 0] = np.asarray(Image.open(initial).convert("L"), dtype=np.float32) / 255.0
     for s, step in enumerate(steps):
-        timestep = os.path.join(dir, "training", f"r{run}s{step}.png")
+        timestep = os.path.join(dir, f"r{run}s{step}.png")
         ydata[r, s] = np.asarray(Image.open(timestep).convert("L"), dtype=np.float32) / 255.0
 
 xdata, ydata = torch.from_numpy(xdata), torch.from_numpy(ydata)
@@ -50,11 +58,13 @@ xdata, ydata = torch.from_numpy(xdata), torch.from_numpy(ydata)
 # Train
 # ==========================================
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cuda" if torch.cuda.is_available()
+                      else "mps" if torch.backends.mps.is_available()
+                      else "cpu")
 print("Using device:", device)
 
 batch_size = 4
-epochs = 100
+epochs = 50
 lr = 1e-3
 modes = 24
 width = 32
@@ -84,6 +94,5 @@ for epoch in range(1, epochs + 1):
     if epoch == 1 or epoch % 10 == 0 or epoch == epochs:
         print(f"Epoch [{epoch:03d}/{epochs:03d}] - Rel L2 Loss: {avg_loss:.6f}")
 
-checkpointFile = os.path.join(dir, "a04.pt")
 torch.save(model.state_dict(), checkpointFile)
 print("Saved model weights to", checkpointFile)

@@ -2,11 +2,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-# ==========================================
-# FNO2d Architecture
-# ==========================================
-class SpectralConv2d(nn.Module):
-    """2D Fourier layer: FFT -> linear transform on low-frequency modes -> iFFT."""
+class SpectralConv2d(nn.Module):   # spectral convolution layer = the FNO core
     def __init__(self, in_channels: int, out_channels: int, modes1: int, modes2: int):
         super().__init__()
         self.in_channels = in_channels
@@ -36,12 +32,13 @@ class SpectralConv2d(nn.Module):
         out_ft[:, :, -m1:, :m2] = self.compl_mul2d(x_ft[:, :, -m1:, :m2], self.weights2[:, :, :m1, :m2])
         return torch.fft.irfft2(out_ft, s=(height, width), norm="ortho")
 
-class FNO2d(nn.Module):
+class FNO2d(nn.Module):   # high-level network architecture
     """
     Maps initial condition u0 (1 channel + 2 spatial coordinates = 3 input channels)
     directly to all T future timesteps (T output channels).
     """
-    def __init__(self, out_steps: int = 50, modes1: int = 24, modes2: int = 24, width: int = 32, num_layers: int = 4):
+    # def __init__(self, out_steps: int = 50, modes1: int = 24, modes2: int = 24, width: int = 32, num_layers: int = 4):
+    def __init__(self, out_steps=50, modes1=24, modes2=24, width=32, num_layers=4):
         super().__init__()
         self.out_steps = out_steps
         self.modes1 = modes1

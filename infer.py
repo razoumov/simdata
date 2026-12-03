@@ -1,13 +1,21 @@
-import os
+import os, argparse
+from pathlib import Path
 import numpy as np
 from PIL import Image
 import torch
-from fnoModule import FNO2d
+from fourierModule import FNO2d
 
-dir = "/home/user01/simdata/data"
-checkpointFile = os.path.join(dir, "a04.pt")
+parser = argparse.ArgumentParser(description="Process required arguments")
+parser.add_argument("-m", "--model", type=Path, required=True, help="Path to converged model")
+parser.add_argument("-d", "--dir", type=Path, required=True, help="Test directory")
+args = parser.parse_args()
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+checkpointFile = args.model
+dir = args.dir
+
+device = torch.device("cuda" if torch.cuda.is_available()
+                      else "mps" if torch.backends.mps.is_available()
+                      else "cpu")
 print("Using device:", device)
 
 # Recreate the model with the same hyperparameters used when training; predict all 50 steps at once
@@ -21,9 +29,8 @@ state_dict = torch.load(checkpointFile, map_location=device, weights_only=True)
 model.load_state_dict(state_dict)
 
 model.eval()   # put nn.Module into evaluation/inference mode
-case = "line"
 for test_num in range(1,6):
-    testImageFile = os.path.join(dir, case, f"r{test_num:04d}s0000.png")
+    testImageFile = os.path.join(dir, f"r{test_num:04d}s0000.png")
     testImage = np.asarray(Image.open(testImageFile).convert("L"), dtype=np.float32) / 255.0
     testTensor = torch.from_numpy(testImage).unsqueeze(0).unsqueeze(0).to(device)  # (1, 1, nx, ny)
     with torch.no_grad():
@@ -36,4 +43,4 @@ for test_num in range(1,6):
     # save the last predicted frame
     idx = nsteps
     frame = np.clip(pred_steps[idx] * 255.0, 0, 255).astype(np.uint8)
-    Image.fromarray(frame, mode="L").save(os.path.join(dir, case, f"pred{test_num:1d}.png"))
+    Image.fromarray(frame, mode="L").save(os.path.join(dir, f"pred{test_num:1d}.png"))
