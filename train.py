@@ -91,10 +91,10 @@ for epoch in range(1, epochs + 1):
         total_loss += loss.item() * bx.size(0)
     scheduler.step()
     avg_loss = total_loss / len(dataset)
-    if epoch%5 == 0:
-        epochFile = str(checkpointFile.with_stem(f"{checkpointFile.stem}-{int(epoch)}"))
-        torch.save(model.state_dict(), epochFile)
-        print("Saved model weights to", epochFile)
+    # if epoch%2 == 0:
+    #     epochFile = str(checkpointFile.with_stem(f"{checkpointFile.stem}-{int(epoch)}"))
+    #     torch.save(model.state_dict(), epochFile)
+    #     print("Saved model weights to", epochFile)
     if epoch == 1 or epoch % 10 == 0 or epoch == epochs:
         print(f"Epoch [{epoch:03d}/{epochs:03d}] - Rel L2 Loss: {avg_loss:.6f}")
 

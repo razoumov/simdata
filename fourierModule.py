@@ -7,8 +7,8 @@ class SpectralConv2d(nn.Module):   # spectral convolution layer = the FNO core
         super().__init__()
         self.in_channels = in_channels
         self.out_channels = out_channels
-        self.modes1 = modes1  # Number of Fourier modes along height (y)
-        self.modes2 = modes2  # Number of Fourier modes along width (x)
+        self.modes1 = modes1  # number of Fourier modes along height (y)
+        self.modes2 = modes2  # number of Fourier modes along width (x)
         scale = 1.0 / (in_channels * out_channels)
         self.weights1 = nn.Parameter(scale * torch.randn(in_channels, out_channels, modes1, modes2, dtype=torch.cfloat))
         self.weights2 = nn.Parameter(scale * torch.randn(in_channels, out_channels, modes1, modes2, dtype=torch.cfloat))
