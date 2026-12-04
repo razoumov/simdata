@@ -1,5 +1,6 @@
-import os, argparse
+import os, argparse, sys
 from pathlib import Path
+from glob import glob
 import numpy as np
 from PIL import Image
 import torch
@@ -27,9 +28,12 @@ nsteps = state_dict["proj2.bias"].shape[0]              # 1
 model = FNO2d(out_steps=nsteps, modes1=modes, modes2=modes, width=width).to(device) # num_layers=4
 model.load_state_dict(state_dict)   # load the saved weights (map_location handles CPU/GPU differences safely)
 
+initialConditions = sorted(glob(os.path.join(dir, "r*s0000.png")))
+runs = [os.path.basename(ic)[1:5] for ic in initialConditions]
+
 model.eval()   # put nn.Module into evaluation/inference mode
-for test_num in range(1,6):
-    testImageFile = os.path.join(dir, f"r{test_num:04d}s0000.png")
+for run in runs:
+    testImageFile = os.path.join(dir, f"r{run}s0000.png")
     testImage = np.asarray(Image.open(testImageFile).convert("L"), dtype=np.float32) / 255.0
     testTensor = torch.from_numpy(testImage).unsqueeze(0).unsqueeze(0).to(device)  # (1, 1, nx, ny)
     with torch.no_grad():
@@ -42,4 +46,4 @@ for test_num in range(1,6):
     # save the last predicted frame
     idx = nsteps - 1
     frame = np.clip(pred_steps[idx] * 255.0, 0, 255).astype(np.uint8)
-    Image.fromarray(frame, mode="L").save(os.path.join(dir, f"pred{test_num:1d}.png"))
+    Image.fromarray(frame, mode="L").save(os.path.join(dir, f"pred{run}.png"))
