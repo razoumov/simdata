@@ -18,15 +18,14 @@ device = torch.device("cuda" if torch.cuda.is_available()
                       else "cpu")
 print("Using device:", device)
 
-# Recreate the model with the same hyperparameters used when training; predict all 50 steps at once
-modes = 24
-width = 32
-nsteps = 1
-model = FNO2d(out_steps=nsteps, modes1=modes, modes2=modes, width=width).to(device) # num_layers=4
-
-# Load the saved weights (map_location handles CPU/GPU differences safely)
 state_dict = torch.load(checkpointFile, map_location=device, weights_only=True)
-model.load_state_dict(state_dict)
+
+# Recreate the model with the same hyperparameters used when training; predict all 50 steps at once
+modes = state_dict["conv_layers.0.weights1"].shape[2]   # 24
+width = state_dict["lift.bias"].shape[0]                # 32
+nsteps = state_dict["proj2.bias"].shape[0]              # 1
+model = FNO2d(out_steps=nsteps, modes1=modes, modes2=modes, width=width).to(device) # num_layers=4
+model.load_state_dict(state_dict)   # load the saved weights (map_location handles CPU/GPU differences safely)
 
 model.eval()   # put nn.Module into evaluation/inference mode
 for test_num in range(1,6):
