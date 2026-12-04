@@ -3,6 +3,7 @@ from pathlib import Path
 from glob import glob
 import numpy as np
 from PIL import Image
+import matplotlib as mpl
 import torch
 from fourierModule import FNO2d
 
@@ -31,6 +32,8 @@ model.load_state_dict(state_dict)   # load the saved weights (map_location handl
 initialConditions = sorted(glob(os.path.join(dir, "r*s0000.png")))
 runs = [os.path.basename(ic)[1:5] for ic in initialConditions]
 
+cmap = mpl.colormaps["viridis"]
+
 model.eval()   # put nn.Module into evaluation/inference mode
 for run in runs:
     testImageFile = os.path.join(dir, f"r{run}s0000.png")
@@ -46,4 +49,5 @@ for run in runs:
     # save the last predicted frame
     idx = nsteps - 1
     frame = np.clip(pred_steps[idx] * 255.0, 0, 255).astype(np.uint8)
-    Image.fromarray(frame, mode="L").save(os.path.join(dir, f"pred{run}.png"))
+    rgb = (cmap(frame / 255.0)[..., :3] * 255).astype(np.uint8)
+    Image.fromarray(rgb, mode="RGB").save(os.path.join(dir, f"pred{run}.png"))
