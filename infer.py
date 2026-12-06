@@ -40,14 +40,17 @@ for run in runs:
     testImage = np.asarray(Image.open(testImageFile).convert("L"), dtype=np.float32) / 255.0
     testTensor = torch.from_numpy(testImage).unsqueeze(0).unsqueeze(0).to(device)  # (1, 1, nx, ny)
     with torch.no_grad():
-        pred_steps = model(testTensor).squeeze(0).cpu().numpy()
-    print("Predicted output shape:", pred_steps.shape)  # (51, 500, 500)
-    # # save initial + all predicted frames
-    # for idx, frame in enumerate(pred_steps, start=1):
-    #     frame_u8 = np.clip(frame * 255.0, 0, 255).astype(np.uint8)
-    #     Image.fromarray(frame_u8, mode="L").save(os.path.join(dir, "testing", f"pred{idx:04d}.png"))
+        predictedSteps = model(testTensor).squeeze(0).cpu().numpy()
+    print("Predicted output shape:", predictedSteps.shape)  # (51, 500, 500)
+    # ---
+    # save initial + all predicted frames
+    # for idx, step in enumerate(predictedSteps, start=1):
+    #     frame = np.clip(step * 255.0, 0, 255).astype(np.uint8)
+    #     rgb = (cmap(frame / 255.0)[..., :3] * 255).astype(np.uint8)
+    #     Image.fromarray(rgb, mode="RGB").save(os.path.join(dir, f"pred{run}f{idx:02d}.png"))
+    # ---
     # save the last predicted frame
     idx = nsteps - 1
-    frame = np.clip(pred_steps[idx] * 255.0, 0, 255).astype(np.uint8)
+    frame = np.clip(predictedSteps[idx] * 255.0, 0, 255).astype(np.uint8)
     rgb = (cmap(frame / 255.0)[..., :3] * 255).astype(np.uint8)
     Image.fromarray(rgb, mode="RGB").save(os.path.join(dir, f"pred{run}.png"))
