@@ -34,7 +34,7 @@ class SpectralConv2d(nn.Module):   # spectral convolution layer = the FNO core
 class FNO2d(nn.Module):   # high-level network architecture
     """
     Maps initial condition u0 (1 channel + 2 spatial coordinates = 3 input channels)
-    directly to all T future timesteps (T output channels).
+    directly to all out_steps future timesteps (out_steps output channels).
     """
     def __init__(self, out_steps=50, modes1=24, modes2=24, width=32, num_layers=4):
         super().__init__()
@@ -42,7 +42,6 @@ class FNO2d(nn.Module):   # high-level network architecture
         self.modes1 = modes1
         self.modes2 = modes2
         self.width = width
-        # +2 channels for normalized (x, y) spatial grid coordinates
         self.lift = nn.Linear(3, self.width)
         self.conv_layers = nn.ModuleList([
             SpectralConv2d(self.width, self.width, self.modes1, self.modes2)
@@ -60,10 +59,10 @@ class FNO2d(nn.Module):   # high-level network architecture
         grid_x = torch.linspace(0.0, 1.0, width, device=device).view(1, 1, 1, width).expand(1, 1, height, width)
         return torch.cat((grid_x, grid_y), dim=1)  # (1, 2, nx, ny)
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # x: (B, 1, nx, ny)
+        # x of shape (B, 1, nx, ny)
         batch_size, _, height, width = x.shape
         grid = self.get_grid((height, width), x.device).expand(batch_size, -1, -1, -1)
-        # Concatenate initial state and spatial coordinates -> (B, nx, ny, 3)
+        # concatenate initial state and spatial coordinates -> (B, nx, ny, 3)
         h = torch.cat((x, grid), dim=1).permute(0, 2, 3, 1)
         h = self.lift(h).permute(0, 3, 1, 2)  # (B, width, nx, ny)
         for idx, (conv, w) in enumerate(zip(self.conv_layers, self.w_layers)):
