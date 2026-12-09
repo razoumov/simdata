@@ -31,7 +31,7 @@ class RelativeL2Loss(nn.Module):
         return torch.mean(diff_norm / target_norm)
 
 # ==========================================
-# Load data
+# Load training data
 # ==========================================
 
 initialConditions = sorted(glob(os.path.join(dir, "r*s0000.png")))
@@ -55,7 +55,7 @@ for r, run in enumerate(tqdm(runs, desc="Loading training data")):
 xdata, ydata = torch.from_numpy(xdata), torch.from_numpy(ydata)
 
 # ==========================================
-# Train
+# Train the model
 # ==========================================
 
 device = torch.device("cuda" if torch.cuda.is_available()

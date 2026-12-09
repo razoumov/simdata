@@ -36,7 +36,6 @@ class FNO2d(nn.Module):   # high-level network architecture
     Maps initial condition u0 (1 channel + 2 spatial coordinates = 3 input channels)
     directly to all T future timesteps (T output channels).
     """
-    # def __init__(self, out_steps: int = 50, modes1: int = 24, modes2: int = 24, width: int = 32, num_layers: int = 4):
     def __init__(self, out_steps=50, modes1=24, modes2=24, width=32, num_layers=4):
         super().__init__()
         self.out_steps = out_steps
