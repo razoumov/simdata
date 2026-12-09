@@ -69,7 +69,7 @@ class FNO2d(nn.Module):   # high-level network architecture
             h = conv(h) + w(h)
             if idx < len(self.conv_layers) - 1:
                 h = F.gelu(h)
-        # Project channel dimension to all 50 timesteps -> (B, 50, nx, ny)
+        # Project channel dimension to all 50 timesteps -> (B, out_steps, nx, ny)
         out = h.permute(0, 2, 3, 1)
         out = F.gelu(self.proj1(out))
         out = self.proj2(out).permute(0, 3, 1, 2)

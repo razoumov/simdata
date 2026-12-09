@@ -25,7 +25,7 @@ state_dict = torch.load(checkpointFile, map_location=device, weights_only=True)
 # Recreate the model with the same hyperparameters used when training; predict all 50 steps at once
 modes = state_dict["conv_layers.0.weights1"].shape[2]   # 24
 width = state_dict["lift.bias"].shape[0]                # 32
-nsteps = state_dict["proj2.bias"].shape[0]              # 1
+nsteps = state_dict["proj2.bias"].shape[0]              # 1 - the number of timesteps to infer
 model = FNO2d(out_steps=nsteps, modes1=modes, modes2=modes, width=width).to(device) # num_layers=4
 model.load_state_dict(state_dict)   # load the saved weights (map_location handles CPU/GPU differences safely)
 

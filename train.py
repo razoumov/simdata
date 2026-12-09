@@ -27,7 +27,7 @@ class RelativeL2Loss(nn.Module):
         pred_flat = pred.reshape(batch_size, -1)
         target_flat = target.reshape(batch_size, -1)
         diff_norm = torch.norm(pred_flat - target_flat, p=2, dim=1)
-        target_norm = torch.norm(target_flat, p=2, dim=1) + 1e-8
+        target_norm = torch.norm(target_flat, p=2, dim=1) + 1e-8   # epsilon to prevent division by zero
         return torch.mean(diff_norm / target_norm)
 
 # ==========================================
@@ -69,8 +69,8 @@ lr = 1e-3
 modes = 24
 width = 32
 
-dataset = TensorDataset(xdata, ydata)
-loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+dataset = TensorDataset(xdata, ydata)   # wrap the two tensors into a dataset of paired examples (xdata[i], ydata[i])
+loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)   # batch and shuffle the inputs and targets together
 
 model = FNO2d(out_steps=nsteps, modes1=modes, modes2=modes, width=width).to(device)
 optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
